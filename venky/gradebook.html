@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Progress Tracker</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f3f3f3;
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .box {
+            background: white;
+            padding: 20px;
+            width: 90%;
+            max-width: 600px;
+            margin: auto;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input, button, select {
+            padding: 10px;
+            margin: 5px;
+            width: 95%;
+            font-size: 16px;
+        }
+
+        button {
+            background: #007bff;
+            border: none;
+            color: white;
+            width: 100%;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #005fcc;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        .grade-A { color: green; font-weight: bold; }
+        .grade-B { color: blue; font-weight: bold; }
+        .grade-C { color: orange; font-weight: bold; }
+        .grade-D { color: brown; font-weight: bold; }
+        .grade-F { color: red; font-weight: bold; }
+    </style>
+</head>
+
+<body>
+
+<h2>📘 Student Progress Tracker / Gradebook</h2>
+
+<div class="box">
+    <h3>Add Student</h3>
+    <input id="studentName" type="text" placeholder="Enter student name">
+    <button onclick="addStudent()">Add Student</button>
+</div>
+
+<div class="box">
+    <h3>Add Marks</h3>
+    <select id="studentSelect"></select>
+    <input id="subject" type="text" placeholder="Subject (e.g., Math)">
+    <input id="marks" type="number" placeholder="Marks (0-100)">
+    <button onclick="addMarks()">Add Marks</button>
+</div>
+
+<div class="box">
+    <h3>Student Gradebook</h3>
+    <table id="gradeTable">
+        <tr>
+            <th>Student</th>
+            <th>Subject</th>
+            <th>Marks</th>
+            <th>Average</th>
+            <th>Grade</th>
+        </tr>
+    </table>
+</div>
+
+<script>
+    let students = [];
+    let records = [];
+
+   
+    function addStudent() {
+        let name = document.getElementById("studentName").value;
+
+        if (name == "") {
+            alert("Enter student name");
+            return;
+        }
+
+        students.push(name);
+        document.getElementById("studentName").value = "";
+
+        updateStudentDropdown();
+        alert("Student added successfully!");
+    }
+
+    
+    function updateStudentDropdown() {
+        let select = document.getElementById("studentSelect");
+        select.innerHTML = "";
+
+        students.forEach(student => {
+            let option = document.createElement("option");
+            option.textContent = student;
+            select.appendChild(option);
+        });
+    }
+
+    
+    function addMarks() {
+        let student = document.getElementById("studentSelect").value;
+        let subject = document.getElementById("subject").value;
+        let marks = document.getElementById("marks").value;
+
+        if (subject === "" || marks === "") {
+            alert("Enter subject and marks");
+            return;
+        }
+
+        marks = Number(marks);
+
+        
+        records.push({ student, subject, marks });
+
+        document.getElementById("subject").value = "";
+        document.getElementById("marks").value = "";
+
+        updateTable();
+    }
+
+   
+    function updateTable() {
+        let table = document.getElementById("gradeTable");
+
+      
+        table.innerHTML = `
+            <tr>
+                <th>Student</th>
+                <th>Subject</th>
+                <th>Marks</th>
+                <th>Average</th>
+                <th>Grade</th>
+            </tr>
+        `;
+
+        
+        let averages = {};
+
+        records.forEach(r => {
+            if (!averages[r.student]) averages[r.student] = [];
+            averages[r.student].push(r.marks);
+        });
+
+        
+        records.forEach(r => {
+            let avg = getAverage(averages[r.student]);
+            let grade = getGrade(avg);
+
+            let row = `
+                <tr>
+                    <td>${r.student}</td>
+                    <td>${r.subject}</td>
+                    <td>${r.marks}</td>
+                    <td>${avg}</td>
+                    <td class="grade-${grade}">${grade}</td>
+                </tr>
+            `;
+            table.innerHTML += row;
+        });
+    }
+
+   
+    function getAverage(arr) {
+        let sum = arr.reduce((a, b) => a + b, 0);
+        return Math.round(sum / arr.length);
+    }
+
+    
+    function getGrade(avg) {
+        if (avg >= 90) return "A";
+        if (avg >= 75) return "B";
+        if (avg >= 60) return "C";
+        if (avg >= 40) return "D";
+        return "F";
+    }
+</script>
+
+</body>
+</html>
